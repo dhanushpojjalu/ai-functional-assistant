@@ -1,0 +1,68 @@
+name: ai-functional-assistant
+
+services:
+  backend:
+    image: ai-functional-assistant-backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  worker:
+    image: ai-functional-assistant-backend
+    command: ["python", "-m", "app.index_worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      INDEX_WORK_DIR: /analysis-work
+      REPOSITORY_CREDENTIALS_JSON: "[]"
+      SUPABASE_URL: ""
+      SUPABASE_PUBLISHABLE_KEY: ""
+    depends_on:
+      backend:
+        condition: service_healthy
+    tmpfs:
+      - /analysis-work:size=128m,mode=1777,nodev,nosuid,noexec
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 640m
+    cpus: 1.0
+    pids_limit: 64
+    restart: unless-stopped
+    stop_grace_period: 25s
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.index_worker", "--healthcheck"]
+      interval: 10s
+      timeout: 8s
+      start_period: 35s
+      retries: 6
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:-127.0.0.1}:5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/health', {signal: AbortSignal.timeout(2000)}).then(response => {if (!response.ok) process.exitCode = 1}).catch(() => {process.exitCode = 1})"]
+      interval: 5s
+      timeout: 3s
+      retries: 6

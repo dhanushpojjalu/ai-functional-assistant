@@ -1,0 +1,37 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+supabase/.temp/
+supabase/.branches/
+supabase/.env*
+
+# Internal material and workstation files
+/docs/
+/AGENTS.md
+/AGENT.md
+/README.internal.md
+/.release/
+/.vscode/
+/.agents/
+/.codex/
+/supabase/
+/frontend/tests/phase91-live.mjs
+/backend/tests/test_source_replay_integration.py
+
+# Generated reports, local models, and database dumps
+*.docx
+*.pdf
+*.tmp
+*.bak
+*.gguf
+*.safetensors
+*.dump
+*.pgdump
+*.sql.gz

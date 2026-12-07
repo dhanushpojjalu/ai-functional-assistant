@@ -1,0 +1,10 @@
+{
+  "cancelOrder": {
+    "support": false,
+    "manager": true,
+    "customer": "Can cancel their own submitted order"
+  },
+  "refundOrder": {
+    "allowedRoles": ["manager"]
+  }
+}
