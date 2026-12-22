@@ -119,3 +119,27 @@ From `frontend/`, run `npm ci`, `npm run build`, and `node --test tests/profile-
 Keep the backend and Ollama off public networks. Keep private credentials in the ignored `.env` file and reserve LAN access for trusted local networks. The browser uses only the Supabase project URL and publishable key. Repository ingestion uses public branches. Project membership and resource ownership govern access to retrieved source, conversations, reports, and exports.
 
 Use this build for supervised local research or evaluation. The configured Qwen2.5-Coder 3B model carries the Qwen Research License and requires separate permission or a suitably licensed replacement for commercial use. BGE-M3 is MIT-licensed. The repository has no project-wide source-code license. Third-party terms apply to their respective components. [Third-party notices](THIRD_PARTY_NOTICES.md) · [Qwen Research License](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE) · [BGE-M3 model card](https://huggingface.co/BAAI/bge-m3)
+
+
+## High-Level Architecture
+
+```mermaid
+flowchart TD
+    U[Analyst or developer] --> UI[React workspace]
+    UI --> AUTH[Supabase Auth]
+    UI --> API[FastAPI backend]
+    API --> DB[(Supabase PostgreSQL and pgvector)]
+    DB --> W[Repository indexing worker]
+    REPO[Public GitHub or GitLab branch] --> W
+    W --> EMB[Ollama BGE-M3 embeddings]
+    EMB --> W
+    W --> DB
+    API --> RET[Hybrid retrieval and source tracing]
+    DB --> RET
+    RET --> LLM[Ollama Qwen2.5-Coder]
+    LLM --> API
+    API --> UI
+    API --> EXP[Word and PDF exports]
+```
+
+The worker indexes a selected repository commit and persists searchable source excerpts. The API retrieves relevant evidence and follows bounded source relationships before generating answers with the local model. Citations are validated against the indexed snapshot, and insufficient evidence is reported when appropriate. Project membership controls access to analysis and exports.
