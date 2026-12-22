@@ -143,3 +143,14 @@ flowchart TD
 ```
 
 The worker indexes a selected repository commit and persists searchable source excerpts. The API retrieves relevant evidence and follows bounded source relationships before generating answers with the local model. Citations are validated against the indexed snapshot, and insufficient evidence is reported when appropriate. Project membership controls access to analysis and exports.
+
+
+## Continuous integration
+
+[![Application CI](https://github.com/dhanushpojjalu/ai-functional-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/dhanushpojjalu/ai-functional-assistant/actions/workflows/ci.yml)
+
+GitHub Actions checks the independent Python test suite, frontend production build, and profile-password tests on each main-branch push or pull request. Live Supabase, Ollama inference, and browser smoke tests remain opt-in local checks; the CI workflow does not use private project credentials.
+
+## Reviewer walkthrough
+
+Use a small public sample repository and a dedicated local installation. Create a project, index the repository, ask a question about a documented workflow, inspect the cited source lines, then run an enhancement-impact analysis. Try an unsupported question and check that the response reports insufficient evidence. Review source evidence before relying on generated results.
